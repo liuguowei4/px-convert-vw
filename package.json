@@ -1,16 +1,23 @@
 {
   "name": "replace-px",
-  "version": "1.0.0",
-  "description": "将px根据宽度数值替换为vw",
+  "version": "1.1.0",
+  "description": "按设计稿宽度将 CSS 声明中的 px 转换为 vw，保留源文件",
   "main": "index.js",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test",
     "dev": "node index.js"
   },
   "config": {
     "path": "example.css",
     "replace": "vw",
-    "divisor": "1920"
+    "divisor": 1920
+  },
+  "dependencies": {
+    "@csstools/css-tokenizer": "^4.0.3",
+    "postcss": "^8.5.35"
   },
   "keywords": [],
   "author": "GuoWeiLiu",

@@ -1,45 +1,39 @@
-const fs = require("fs")
-const path = require('path');
+const fs = require('node:fs/promises')
+const path = require('node:path')
+const { convert } = require('./src/converter')
 
-// 读取文件
-function readFile(path) {
-    return new Promise((resolve, reject) => {
-        fs.readFile(path, 'utf-8', (err, data) => {
-            if (err) { reject(err) }
-            else { resolve(data) }
-        })
-    })
+function defaultOutput(input, unit) {
+    const { dir, name } = path.parse(input)
+    const suffix = unit === '%' ? 'percent' : unit
+    return path.join(dir, `${name}.${suffix}.css`)
 }
 
-// 写入文件
-function writeFile(path, content) {
-    return new Promise((resolve, reject) => {
-        fs.writeFile(path, content, 'utf8', (err) => {
-            if (err) { reject(err) }
-            else { resolve() }
-        })
-    })
+async function convertFile({ path: input, output, divisor, replace = 'vw' }) {
+    if (typeof input !== 'string' || !input.trim()) {
+        throw new TypeError('path 必须是有效的输入文件路径')
+    }
+    if (output !== undefined && (typeof output !== 'string' || !output.trim())) {
+        throw new TypeError('output 必须是有效的输出文件路径')
+    }
+
+    const css = await fs.readFile(input, 'utf8')
+    const result = convert(css, { divisor, replace })
+    const target = output ?? defaultOutput(input, replace)
+    // 独占创建，即使目标指向源文件或另一个进程正在写入，也不会覆盖。
+    await fs.writeFile(target, result, { flag: 'wx' })
+    return target
 }
 
-// 替换文件字符
-try {
-    var packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8'));
-    var config = packageJson.config
-    // 读取
-    readFile(config.path).then(data => {
-        // 替换
-        var updated = data.replace(/\d+px/g, find => {
-            var number = parseInt(find)
-            if (number <= 1) {
-                return find
-            }
-            return `${(number / config.divisor * 100).toFixed(4)}${config.replace}`
+if (require.main === module) {
+    convertFile(require('./package.json').config)
+        .then(target => console.log(`转换完成：${target}`))
+        .catch(error => {
+            const message = error.code === 'EEXIST'
+                ? `文件已存在，未覆盖：${error.path}。请更改 config.output 或移走已有文件。`
+                : error.message
+            console.error(`转换失败：${message}`)
+            process.exitCode = 1
         })
-        // 写回文件
-        writeFile(config.path, updated).then(() => {
-            console.log(`px已替换为${config.replace}`)
-        })
-    })
-} catch (err) {
-    console.error(`替换错误：${err}`)
 }
+
+module.exports = { convert, convertFile }

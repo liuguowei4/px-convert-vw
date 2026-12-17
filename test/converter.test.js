@@ -1,0 +1,60 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const { convert } = require('..')
+
+test('默认按 1920 换算整数和正负小数，保留四位小数', () => {
+    assert.equal(
+        convert('.box { margin: 192px 12.5px -2.5px -96px; }'),
+        '.box { margin: 10.0000vw 0.6510vw -0.1302vw -5.0000vw; }'
+    )
+})
+
+test('绝对值不超过 1px 的尺寸保留原样', () => {
+    const css = '.box { margin: 1px -1px 0.5px -.5px; padding: 0px; }'
+    assert.equal(convert(css), css)
+})
+
+test('保留显式正号，避免相邻的尺寸拼成一个值', () => {
+    assert.equal(convert('.a{margin:20px+30PX}'), '.a{margin:1.0417vw+1.5625vw}')
+})
+
+test('转换 calc 和 var 回退值中的尺寸', () => {
+    assert.equal(
+        convert('.box { width: calc(100% - var(--gap, 20px)); }'),
+        '.box { width: calc(100% - var(--gap, 1.0417vw)); }'
+    )
+})
+
+test('保留选择器、属性名、字符串和 URL', () => {
+    const css = `.icon-16px::before {
+    --gap-12px: 1em;
+    content: "16px";
+    background: url(logo-32px.png), url('logo-64px.png'), url(32px) 16px 0;
+}`
+    assert.equal(convert(css), css.replace('16px 0', '0.8333vw 0'))
+})
+
+test('只改媒体查询内的声明值，保留条件、行内注释与空白', () => {
+    const css = '@media (min-width: 768px) {\r\n\t.box { padding:  48px /* 24px */ 1px; }\r\n}'
+    assert.equal(convert(css), css.replace('48px', '2.5000vw'))
+})
+
+test('兼容字符串形式的设计稿宽度和百分比单位', () => {
+    assert.equal(
+        convert('.box{width:683px}', { divisor: '1366', replace: '%' }),
+        '.box{width:50.0000%}'
+    )
+})
+
+test('拒绝非正数和非有限的设计稿宽度', () => {
+    for (const divisor of [0, '0', -1, Infinity, NaN, 'bad', null, true]) {
+        assert.throws(() => convert('.box{width:192px}', { divisor }), /divisor/)
+    }
+})
+
+test('拒绝错误单位和超出数值范围的结果', () => {
+    for (const replace of ['px', 'vww', '', null]) {
+        assert.throws(() => convert('.a{width:2px}', { replace }), /replace/)
+    }
+    assert.throws(() => convert('.a{width:2px}', { divisor: Number.MIN_VALUE }), RangeError)
+})

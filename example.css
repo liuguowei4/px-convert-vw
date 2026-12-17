@@ -1,4 +1,3 @@
-<style scope>
 .news{display: flex;justify-content: space-between;padding-bottom: 30px;margin-bottom: 30px;border-bottom: solid 1px #ccc;}
 .news figure{width:450px;height:250px;overflow:hidden}
 .news figure img{width:100%;height:100%;transition:transform 2s;}
@@ -10,4 +9,3 @@
 .right a{display: block;width: 96px;color: #d51130;text-decoration: none !important;cursor: pointer;background-image: url(https://schillerchina.com/wp-content/uploads/index/right.svg);background-size: 16px;background-repeat: no-repeat;background-position: center right;transition: text-shadow 1s;}
 .right:hover a{text-shadow: 1px 0px 2px;}
 .right p {width: 96px;margin:0px}
-</style>
