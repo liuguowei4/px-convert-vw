@@ -1,9 +1,10 @@
 {
-  "name": "px-convert-vw",
+  "name": "px-to-units",
   "version": "2.0.0",
   "description": "批量将 CSS 中的 px 转为 vw、vh、rem 等单位，支持命令行和 Node.js API",
   "main": "index.js",
   "bin": {
+    "px-to-units": "bin/cli.js",
     "px-convert-vw": "bin/cli.js"
   },
   "files": [
@@ -30,7 +31,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/liuguowei4/px-convert-vw.git"
+    "url": "git+https://github.com/liuguowei4/px-to-units.git"
   },
   "keywords": ["css", "px", "vw", "vh", "rem", "cli", "postcss"],
   "author": "GuoWeiLiu",

@@ -2,12 +2,12 @@
 const fs = require('node:fs/promises')
 const { parseArgs } = require('node:util')
 const { convertFile, convertDirectory } = require('../src/files')
-const { version } = require('../package.json')
+const { name, version } = require('../package.json')
 
-const help = `px-convert-vw ${version}
+const help = `${name} ${version}
 
 用法
-  px-convert-vw <CSS 文件或目录> [选项]
+  ${name} <CSS 文件或目录> [选项]
 
 选项
   -o, --output <路径>     输出文件或目录，默认在输入旁另存，已有文件不会覆盖
@@ -20,9 +20,9 @@ const help = `px-convert-vw ${version}
   -v, --version           查看版本
 
 示例
-  px-convert-vw style.css --width 375
-  px-convert-vw ./src --output ./dist --unit vh --height 900
-  px-convert-vw ./src -u rem -b 16 -p 3
+  ${name} style.css --width 375
+  ${name} ./src --output ./dist --unit vh --height 900
+  ${name} ./src -u rem -b 16 -p 3
 
 目录会递归转换 .css 文件，保留子目录和文件名。`
 
@@ -46,7 +46,7 @@ function parseOptions(args) {
         return
     }
     if (positionals.length !== 1 || !positionals[0].trim()) {
-        throw new Error('请指定一个 CSS 文件或目录。运行 px-convert-vw --help 查看用法。')
+        throw new Error(`请指定一个 CSS 文件或目录。运行 ${name} --help 查看用法。`)
     }
     return { path: positionals[0], ...values }
 }

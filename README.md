@@ -1,4 +1,4 @@
-# px-convert-vw
+# px-to-units
 
 将单个 CSS 文件或整个目录中的 `px` 转成 `vw`、`vh`、`rem` 等单位。默认保留原文件，遇到同名输出会停止。
 
@@ -6,7 +6,16 @@
 
 推荐 Node.js 22.12 或更高版本。使用 Node.js 20 时，至少需要 20.19。
 
-在源码仓库根目录安装依赖并运行示例。
+在项目中安装 [npm 包 `px-to-units`](https://www.npmjs.com/package/px-to-units) 并查看命令行帮助。
+
+```sh
+npm install -D px-to-units
+npx px-to-units --help
+```
+
+### 从源码运行
+
+在 [GitHub 仓库](https://github.com/liuguowei4/px-to-units) 根目录安装依赖并运行示例。
 
 ```sh
 npm ci
@@ -15,24 +24,24 @@ node bin/cli.js example.css --width 1920
 
 打开新生成的 `example.vw.css`，其中的 `96px` 已换成 `5.0000vw`，`1px` 边框保持原样。
 
-要在另一个项目中使用，可以在本仓库运行 `npm pack`，将生成的 `px-convert-vw-2.0.0.tgz` 复制到目标项目，在目标项目中运行以下命令。
+要在另一个项目中试用本地源码，可以在本仓库运行 `npm pack`，将生成的 `px-to-units-2.0.0.tgz` 复制到目标项目，在目标项目中运行以下命令。
 
 ```sh
-npm install -D ./px-convert-vw-2.0.0.tgz
-npx px-convert-vw --help
+npm install -D ./px-to-units-2.0.0.tgz
+npx px-to-units --help
 ```
 
 ## 命令行
 
 ```sh
 # 按 375px 宽的设计稿转换单个文件，生成 style.vw.css
-npx px-convert-vw style.css --width 375
+npx px-to-units style.css --width 375
 
 # 按 900px 高的设计稿换算，生成 dist/card.css
-npx px-convert-vw card.css --unit vh --height 900 --output dist/card.css
+npx px-to-units card.css --unit vh --height 900 --output dist/card.css
 
 # 整个目录转 rem，保留三位小数
-npx px-convert-vw ./src --unit rem --base 16 --precision 3 --output ./dist
+npx px-to-units ./src --unit rem --base 16 --precision 3 --output ./dist
 ```
 
 每次提供一个文件或目录，选择一种目标单位。路径相对于命令运行目录，含空格的路径请加引号。
@@ -91,7 +100,7 @@ npx px-convert-vw ./src --unit rem --base 16 --precision 3 --output ./dist
 ## Node.js API
 
 ```js
-const { convert, convertFile, convertDirectory } = require('px-convert-vw')
+const { convert, convertFile, convertDirectory } = require('px-to-units')
 
 const css = convert('.card { width: 75px; }', { width: 375 })
 console.log(css) // .card { width: 20.0000vw; }
@@ -107,9 +116,11 @@ build().catch(console.error)
 
 `convert` 同步返回 CSS 字符串。`convertFile` 返回输出路径，`convertDirectory` 返回输出文件的绝对路径数组，两个文件方法均为异步函数。
 
-## 从 v1.1 升级
+## 升级与兼容
 
-- 包名从 `replace-px` 调整为 `px-convert-vw`。源码仓库中仍可使用 `require('./')`。
+- v1.1 的包名为 `replace-px`，GitHub v2.0.0 发布的安装包使用 `px-convert-vw`。切换到 npm 包 `px-to-units@2.0.0` 时，请将代码中的导入改为 `require('px-to-units')`。
+- 安装 `px-to-units` 后，原有脚本仍可使用命令行别名 `px-convert-vw`，源码仓库中仍可使用 `require('./')`。
+- 如果你曾通过 HTTPS 克隆旧仓库，可运行 `git remote set-url origin https://github.com/liuguowei4/px-to-units.git` 更新远程地址。
 - 无参数的 `npm run dev` 和 `node index.js` 继续读取仓库 `package.json` 的 `config`。带参数时按命令行选项执行，例如 `npm run dev -- src -u rem -o dist`。
 - 旧 API 的 `replace`、`divisor` 仍然可用。新代码建议搭配 `unit` 使用 `width`、`height` 或 `base`。
 - 在源码仓库运行 `npm test` 可执行转换、文件保护和命令行测试。

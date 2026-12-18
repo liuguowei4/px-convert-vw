@@ -8,7 +8,7 @@ const { convertFile, convertDirectory } = require('..')
 const css = '\uFEFF.card { width: 192px; }\r\n'
 
 async function fixture(t, content = css) {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'px-convert-vw-'))
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'px-to-units-'))
     t.after(() => fs.rm(dir, { recursive: true, force: true }))
     const input = path.join(dir, 'card.min.css')
     await fs.writeFile(input, content)

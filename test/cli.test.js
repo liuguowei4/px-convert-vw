@@ -7,6 +7,13 @@ const path = require('node:path')
 
 const cli = path.resolve(__dirname, '../bin/cli.js')
 
+test('npm 主命令和原命令指向同一个 CLI 入口', () => {
+    const pkg = require('../package.json')
+    assert.equal(pkg.name, 'px-to-units')
+    assert.equal(pkg.bin['px-to-units'], 'bin/cli.js')
+    assert.equal(pkg.bin['px-convert-vw'], pkg.bin['px-to-units'])
+})
+
 async function workspace(t) {
     const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'px-cli-'))
     t.after(() => fs.rm(cwd, { recursive: true, force: true }))
@@ -27,6 +34,7 @@ test('CLI 直接显示版本和帮助，无需输入文件', async t => {
     assert.equal(version.stdout.trim(), '2.0.0')
     const help = run(cwd, '--help')
     assert.equal(help.status, 0, help.stderr)
+    assert.match(help.stdout, /^px-to-units 2\.0\.0/)
     assert.match(help.stdout, /--unit/)
     assert.match(help.stdout, /--output/)
 })
