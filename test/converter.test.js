@@ -44,6 +44,7 @@ test('兼容字符串形式的设计稿宽度和百分比单位', () => {
         convert('.box{width:683px}', { divisor: '1366', replace: '%' }),
         '.box{width:50.0000%}'
     )
+    assert.equal(convert('.box{height:90px}', { divisor: 900, replace: 'vh' }), '.box{height:10.0000vh}')
 })
 
 test('拒绝非正数和非有限的设计稿宽度', () => {
@@ -57,4 +58,42 @@ test('拒绝错误单位和超出数值范围的结果', () => {
         assert.throws(() => convert('.a{width:2px}', { replace }), /replace/)
     }
     assert.throws(() => convert('.a{width:2px}', { divisor: Number.MIN_VALUE }), RangeError)
+})
+
+test('vw 和 % 按宽度换算，vh 按高度换算，默认高度为 1080', () => {
+    const css = '.box{margin:108px}'
+    assert.equal(convert(css, { unit: 'vh' }), '.box{margin:10.0000vh}')
+    const size = { width: 1200, height: 600, precision: 2 }
+    for (const [unit, expected] of [['vw', '9.00vw'], ['%', '9.00%'], ['vh', '18.00vh'], ['dvh', '18.00dvh']]) {
+        assert.equal(convert(css, { ...size, unit }), `.box{margin:${expected}}`)
+    }
+})
+
+test('横竖屏互换时，vmin 始终取短边，vmax 始终取长边', () => {
+    for (const [width, height] of [[400, 800], [800, 400]]) {
+        const css = '.box{width:40px}'
+        assert.equal(convert(css, { width, height, unit: 'vmin' }), '.box{width:10.0000vmin}')
+        assert.equal(convert(css, { width, height, unit: 'vmax' }), '.box{width:5.0000vmax}')
+    }
+})
+
+test('rem 直接除以基准字号，精度可取 0 到 10 位', () => {
+    const css = '.box{margin:26px -2.5px 1px}'
+    assert.equal(convert(css, { unit: 'rem' }), '.box{margin:1.6250rem -0.1563rem 1px}')
+    assert.equal(convert('.a{width:26px}', { unit: 'rem', precision: 0 }), '.a{width:2rem}')
+    assert.equal(
+        convert(css, { unit: 'rem', base: 20, precision: 10 }),
+        '.box{margin:1.3000000000rem -0.1250000000rem 1px}'
+    )
+})
+
+test('拒绝无效的目标单位、尺寸、字号和精度', () => {
+    const invalid = [
+        { unit: 'em' }, { unit: 'vw;' }, { width: 0 }, { unit: 'vh', height: -1 },
+        { unit: 'rem', base: 0 }, { unit: 'rem', base: Infinity },
+        { precision: -1 }, { precision: 11 }, { precision: 1.5 }, { precision: NaN }
+    ]
+    for (const options of invalid) {
+        assert.throws(() => convert('.a{width:32px}', options), JSON.stringify(options))
+    }
 })
